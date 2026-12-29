@@ -1,0 +1,28 @@
+services:
+  bridge:
+    build:
+      context: .
+    network_mode: host
+    restart: unless-stopped
+    user: "${PUID:-65534}:${PGID:-65534}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"
+        max-file: "3"
+    volumes:
+      - ./config:/opt/talk/config:ro
+      - ./checks:/opt/talk/checks:rw
+    environment:
+      GO2RTC_STREAM: "${GO2RTC_STREAM:-camera}"
+      GO2RTC_RTSP_PORT: "${GO2RTC_RTSP_PORT:-8554}"
+      GO2RTC_API_PORT: "${GO2RTC_API_PORT:-1984}"
+      ONVIF_PORT: "${ONVIF_PORT:-18089}"
+      RTSP_PORT: "${RTSP_PORT:-18554}"
+      VIDEO_WIDTH: "${VIDEO_WIDTH:-1920}"
+      VIDEO_HEIGHT: "${VIDEO_HEIGHT:-1080}"
+      VIDEO_FPS: "${VIDEO_FPS:-20}"
